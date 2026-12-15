@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Princess Quiz</title>
+  <style>
+    :root{
+      --bg: #fff7fb;
+      --card: #ffffff;
+      --text: #2b1b2f;
+      --muted: #6b5a73;
+      --primary: #b84dff;
+      --primary-dark: #8a2fe0;
+      --good: #1f9d55;
+      --bad: #d94646;
+      --border: #ead6f1;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(circle at top, #ffe3f3, var(--bg));
+      color: var(--text);
+    }
+
+    .wrap{
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    header{
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .title{
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    h1{
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle{
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .badge{
+      background: #ffffffaa;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      font-size: 13px;
+      color: #4a2a57;
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .quiz-top{
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px){
+      .quiz-top{ grid-template-columns: 1fr; }
+    }
+
+    .progress{
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .question{
+      font-size: 20px;
+      margin: 8px 0 12px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .answers{
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button.choice{
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 12px;
+      cursor: pointer;
+      transition: transform 0.05s ease, border-color 0.2s ease, background 0.2s ease;
+      font-size: 15px;
+    }
+
+    button.choice:hover{
+      transform: translateY(-1px);
+      border-color: #d7b7ea;
+      background: #fffafc;
+    }
+
+    button.choice:disabled{
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .feedback{
+      min-height: 24px;
+      margin: 8px 0 14px;
+      font-weight: 650;
+    }
+
+    .feedback.good{ color: var(--good); }
+    .feedback.bad{ color: var(--bad); }
+
+    .actions{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn{
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn.primary{
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 8px 18px rgba(184,77,255,0.25);
+    }
+
+    .btn.primary:hover{ background: var(--primary-dark); }
+
+    .btn.ghost{
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .result{
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff, #fff7fd);
+      border: 1px dashed #dcbaf0;
+    }
+
+    .result h2{
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .small{
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    footer{
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Princess Quiz</h1>
+      </div>
+      <div class="badge">Single-page • HTML/CSS/JS</div>
+    </header>
+
+    <div class="card" role="region" aria-label="Princess quiz">
+      <div class="quiz-top">
+        <p class="progress" id="progress">Question 1 of 5</p>
+        <button class="btn ghost" id="restartBtn" type="button" title="Restart the quiz">Restart</button>
+      </div>
+
+      <div class="question" id="questionText">Loading…</div>
+
+      <div class="answers" id="answers"></div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="nextBtn" type="button" disabled>Next</button>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <h2 id="scoreTitle">Your score</h2>
+        <p class="small" id="scoreText"></p>
+        <p class="small">Tip: Take a screenshot after you finish!</p>
+      </div>
+    </div>
+
+    <footer>
+      Made for an in-class build. Try answering and see feedback after each question.
+    </footer>
+  </div>
+
+  <script>
+    // Quiz data: 5 questions, each with 4 choices and exactly one correct choice.
+    const quiz = [
+      {
+        question: "Which trait best describes a great princess leader?",
+        choices: [
+          { text: "Kindness and courage", correct: true },
+          { text: "Only doing what feels easy", correct: false },
+          { text: "Never asking for help", correct: false },
+          { text: "Ignoring others’ needs", correct: false },
+        ]
+      },
+      {
+        question: "What should you do when someone feels left out?",
+        choices: [
+          { text: "Invite them in and include them", correct: true },
+          { text: "Laugh and walk away", correct: false },
+          { text: "Tell them to be quiet", correct: false },
+          { text: "Complain to others instead", correct: false },
+        ]
+      },
+      {
+        question: "Which is a classic princess-style hobby?",
+        choices: [
+          { text: "Tending a garden", correct: true },
+          { text: "Flying by jumping off buildings", correct: false },
+          { text: "Only studying at midnight", correct: false },
+          { text: "Never exploring new places", correct: false },
+        ]
+      },
+      {
+        question: "Pick the best “teamwork” choice.",
+        choices: [
+          { text: "Share tasks and support each other", correct: true },
+          { text: "Do everything alone so no one steals ideas", correct: false },
+          { text: "Refuse to listen to suggestions", correct: false },
+          { text: "Hide the plan and surprise everyone", correct: false },
+        ]
+      },
+      {
+        question: "What is the best way to handle a mistake?",
+        choices: [
+          { text: "Learn from it and try again", correct: true },
+          { text: "Blame someone else", correct: false },
+          { text: "Pretend it didn’t happen", correct: false },
+          { text: "Give up instantly", correct: false },
+        ]
+      }
+    ];
+
+    // State
+    let index = 0;           // which question we're on
+    let score = 0;          // how many correct answers
+    let locked = false;     // prevent selecting multiple answers per question
+
+    // DOM elements
+    const progressEl = document.getElementById("progress");
+    const questionTextEl = document.getElementById("questionText");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const resultEl = document.getElementById("result");
+    const scoreTitleEl = document.getElementById("scoreTitle");
+    const scoreTextEl = document.getElementById("scoreText");
+
+    function setFeedback(message, kind){
+      feedbackEl.textContent = message;
+      feedbackEl.classList.remove("good", "bad");
+      if(kind) feedbackEl.classList.add(kind);
+    }
+
+    function renderQuestion(){
+      // Reset per-question UI
+      locked = false;
+      nextBtn.disabled = true;
+      setFeedback("", null);
+
+      const q = quiz[index];
+      progressEl.textContent = `Question ${index + 1} of ${quiz.length}`;
+      questionTextEl.textContent = q.question;
+
+      // Render choices as buttons
+      answersEl.innerHTML = "";
+      q.choices.forEach((choice, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice";
+        btn.textContent = choice.text;
+
+        btn.addEventListener("click", () => {
+          if(locked) return;
+          locked = true;
+
+          // Check answer
+          if(choice.correct){
+            score++;
+            setFeedback("Correct! You’re doing great ✨", "good");
+          } else {
+            setFeedback("Oops—good try! Pick the next one carefully 💜", "bad");
+          }
+
+          // Disable all choices after selection
+          [...answersEl.querySelectorAll("button.choice")].forEach(b => b.disabled = true);
+          nextBtn.disabled = false;
+        });
+
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function renderResults(){
+      resultEl.hidden = false;
+
+      const total = quiz.length;
+      const percent = Math.round((score / total) * 100);
+
+      scoreTitleEl.textContent = `Your score: ${score} / ${total}`;
+      scoreTextEl.textContent =
+        percent >= 80
+          ? `Amazing! ${percent}% — you’re officially a Royal Quiz Expert 👑`
+          : percent >= 50
+          ? `Nice work! ${percent}% — keep practicing to get even closer to “royal” ✨`
+          : `Keep going! ${percent}% — every try teaches you something new 💖`;
+    }
+
+    function next(){
+      index++;
+      if(index >= quiz.length){
+        renderResults();
+        nextBtn.disabled = true;
+        return;
+      }
+      renderQuestion();
+    }
+
+    function restart(){
+      index = 0;
+      score = 0;
+      resultEl.hidden = true;
+      renderQuestion();
+    }
+
+    // Wire up buttons
+    nextBtn.addEventListener("click", next);
+    restartBtn.addEventListener("click", restart);
+
+    // Start
+    renderQuestion();
+  </script>
+</body>
+</html>
