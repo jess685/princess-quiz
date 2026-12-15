@@ -227,6 +227,7 @@
         <h2 id="scoreTitle">Your score</h2>
         <p class="small" id="scoreText"></p>
         <p class="small">Tip: Take a screenshot after you finish!</p>
+        <p class="small" id="bestScoreText"></p>
       </div>
     </div>
 
@@ -300,6 +301,7 @@
     const resultEl = document.getElementById("result");
     const scoreTitleEl = document.getElementById("scoreTitle");
     const scoreTextEl = document.getElementById("scoreText");
+    const bestScoreTextEl = document.getElementById("bestScoreText");
 
     function setFeedback(message, kind){
       feedbackEl.textContent = message;
@@ -351,6 +353,10 @@
 
       const total = quiz.length;
       const percent = Math.round((score / total) * 100);
+      const savedBest = Number(localStorage.getItem("princessQuizBest") || 0);
+      const best = Math.max(savedBest, score);
+      localStorage.setItem("princessQuizBest", best);
+      bestScoreTextEl.textContent = `Best score on this device: ${best} / ${total}`;
 
       scoreTitleEl.textContent = `Your score: ${score} / ${total}`;
       scoreTextEl.textContent =
